@@ -1,0 +1,59 @@
+android_app {
+    name: "SecurityBox",
+    
+    manifest: "app/src/main/AndroidManifest.xml",
+    
+    srcs: [
+        "app/src/main/java/**/*.java",
+        "app/src/main/aidl/**/*.aidl",
+    ],
+
+    aidl: {
+        local_include_dirs: [
+            "app/src/main/aidl/"
+        ],
+    },
+
+    resource_dirs: [
+        "app/src/main/res",
+    ],
+    
+    // SDK versions
+    sdk_version: "current",
+    min_sdk_version: "24",
+    target_sdk_version: "34",
+    
+    // Dependencies
+    // AndroidX libraries are provided by the system, using standard module names
+    static_libs: [
+        "androidx.legacy_legacy-support-core-ui",
+        "androidx.fragment_fragment",
+        "androidx.appcompat_appcompat",
+        "androidx.preference_preference",
+        "androidx-constraintlayout_constraintlayout",
+        "com.google.android.material_material",
+        "androidx.localbroadcastmanager_localbroadcastmanager",
+        "custom-setup-wizard-lib",
+    ],
+    // Certificate
+    certificate: "platform",
+    
+    // Privileged app settings
+    privileged: false,
+    
+    // Dex preopt
+    dex_preopt: {
+        enabled: false,
+    },
+    
+    // Product specific
+    product_specific: true,
+    
+    // Java version
+    java_version: "1.8",
+    
+    // Optimize
+    optimize: {
+        enabled: false,
+    },
+}

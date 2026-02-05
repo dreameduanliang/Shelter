@@ -4,4 +4,14 @@
         <item name="android:navigationBarColor">@color/colorNavigationBar</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
+
+    <!-- Override SuwThemeMaterial.Light to use AppCompat theme for API 27+ -->
+    <!-- This is necessary because SetupWizardActivity extends AppCompatActivity -->
+    <style name="SuwThemeMaterial.Light" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowNoTitle">false</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimary</item>
+        <item name="colorAccent">@color/colorAccentSetupWizard</item>
+    </style>
 </resources>

@@ -10,6 +10,8 @@ import android.os.Bundle;
 import android.os.RemoteException;
 import android.provider.Settings;
 
+import android.widget.NumberPicker;
+
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.Preference;
@@ -19,10 +21,6 @@ import net.typeblog.shelter.R;
 import net.typeblog.shelter.services.IShelterService;
 import net.typeblog.shelter.util.SettingsManager;
 import net.typeblog.shelter.util.Utility;
-
-import mobi.upod.timedurationpicker.TimeDurationPicker;
-import mobi.upod.timedurationpicker.TimeDurationPickerDialogFragment;
-import mobi.upod.timedurationpicker.TimeDurationUtil;
 
 public class SettingsFragment extends PreferenceFragmentCompat implements Preference.OnPreferenceChangeListener {
     private static final String SETTINGS_VERSION = "settings_version";
@@ -120,9 +118,16 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     }
 
     private void updateAutoFreezeDelay() {
-        mPrefAutoFreezeDelay.setSummary(TimeDurationUtil.formatMinutesSeconds(
+        mPrefAutoFreezeDelay.setSummary(formatMinutesSeconds(
                 ((long) mManager.getAutoFreezeDelay()) * 1000
         ));
+    }
+
+    private String formatMinutesSeconds(long durationMillis) {
+        long totalSeconds = durationMillis / 1000;
+        long minutes = totalSeconds / 60;
+        long seconds = totalSeconds % 60;
+        return String.format("%02d:%02d", minutes, seconds);
     }
 
     private boolean openSummaryUrl(Preference pref) {
@@ -133,7 +138,57 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     }
 
     private boolean openAutoFreezeDelayPicker(Preference pref) {
-        new AutoFreezeDelayPickerFragment().show(getActivity().getFragmentManager(), "dialog");
+        int currentDelay = mManager.getAutoFreezeDelay();
+        int currentMinutes = currentDelay / 60;
+        int currentSeconds = currentDelay % 60;
+
+        // Create NumberPickers for minutes and seconds
+        NumberPicker minutePicker = new NumberPicker(getContext());
+        minutePicker.setMinValue(0);
+        minutePicker.setMaxValue(59);
+        minutePicker.setValue(currentMinutes);
+        minutePicker.setWrapSelectorWheel(false);
+
+        NumberPicker secondPicker = new NumberPicker(getContext());
+        secondPicker.setMinValue(0);
+        secondPicker.setMaxValue(59);
+        secondPicker.setValue(currentSeconds);
+        secondPicker.setWrapSelectorWheel(false);
+
+        // Create a layout for the pickers
+        android.widget.LinearLayout layout = new android.widget.LinearLayout(getContext());
+        layout.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        layout.setPadding(50, 40, 50, 40);
+        layout.setGravity(android.view.Gravity.CENTER);
+
+        android.widget.TextView minuteLabel = new android.widget.TextView(getContext());
+        minuteLabel.setText("min");
+        minuteLabel.setPadding(20, 0, 20, 0);
+        minuteLabel.setTextSize(16);
+
+        android.widget.TextView secondLabel = new android.widget.TextView(getContext());
+        secondLabel.setText("sec");
+        secondLabel.setPadding(20, 0, 20, 0);
+        secondLabel.setTextSize(16);
+
+        layout.addView(minutePicker);
+        layout.addView(minuteLabel);
+        layout.addView(secondPicker);
+        layout.addView(secondLabel);
+
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.settings_auto_freeze_delay)
+                .setView(layout)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    int minutes = minutePicker.getValue();
+                    int seconds = secondPicker.getValue();
+                    int totalSeconds = minutes * 60 + seconds;
+                    mManager.setAutoFreezeDelay(totalSeconds);
+                    updateAutoFreezeDelay();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+
         return true;
     }
 
@@ -235,22 +290,4 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         }
     }
 
-    public static class AutoFreezeDelayPickerFragment extends TimeDurationPickerDialogFragment {
-        @Override
-        protected long getInitialDuration() {
-            return ((long) SettingsManager.getInstance().getAutoFreezeDelay()) * 1000;
-        }
-
-        @Override
-        protected int setTimeUnits() {
-            return TimeDurationPicker.MM_SS;
-        }
-
-        @Override
-        public void onDurationSet(TimeDurationPicker view, long duration) {
-            long seconds = duration / 1000;
-            if (seconds >= Integer.MAX_VALUE) return;
-            SettingsManager.getInstance().setAutoFreezeDelay((int) seconds);
-        }
-    }
 }
